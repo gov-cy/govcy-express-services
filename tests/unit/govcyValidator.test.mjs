@@ -2195,7 +2195,7 @@ describe('govcyValidator', () => {
     });
 
     //------------- withinDaysBeforeToday validation ---------------------
-    it('46a. should allow only dates within N days before today (date picker + date input, all supported formats)', () => {
+    it('46a. should allow dates on or after N days before today (date picker + date input, all supported formats)', () => {
         const daysBeforeToday = 60;
         const today = new Date();
         const threshold = new Date(today);
@@ -2253,19 +2253,17 @@ describe('govcyValidator', () => {
             page1dateField: { id: 'dateField', message: 'Date is too early', pageUrl: 'page1' },
         });
 
-        // ✅ today should pass (inside the last N days window)
+        // ✅ today should pass (on or after the lower boundary)
         result = validateFormElements(datePickerElements, {
             dateField: `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
         }, 'page1');
         expect(result).to.deep.equal({});
 
-        // ❌ tomorrow should fail (future date)
+        // ✅ tomorrow should pass (the rule has no upper boundary)
         result = validateFormElements(datePickerElements, {
             dateField: `${tomorrow.getFullYear()}-${tomorrow.getMonth() + 1}-${tomorrow.getDate()}`
         }, 'page1');
-        expect(result).to.deep.equal({
-            page1dateField: { id: 'dateField', message: 'Date is too early', pageUrl: 'page1' },
-        });
+        expect(result).to.deep.equal({});
 
         const dateInputElements = [
             {
@@ -2307,7 +2305,7 @@ describe('govcyValidator', () => {
     });
 
     //------------- withinDaysAfterToday validation ---------------------
-    it('46b. should allow only dates within N days after today (date picker + date input, all supported formats)', () => {
+    it('46b. should allow dates on or before N days after today (date picker + date input, all supported formats)', () => {
         const daysAfterToday = 60;
         const today = new Date();
         const threshold = new Date(today);
@@ -2365,19 +2363,17 @@ describe('govcyValidator', () => {
             page1dateField: { id: 'dateField', message: 'Date is too late', pageUrl: 'page1' },
         });
 
-        // ✅ today should pass (inside the next N days window)
+        // ✅ today should pass (on or before the upper boundary)
         result = validateFormElements(datePickerElements, {
             dateField: `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`
         }, 'page1');
         expect(result).to.deep.equal({});
 
-        // ❌ yesterday should fail (past date)
+        // ✅ yesterday should pass (the rule has no lower boundary)
         result = validateFormElements(datePickerElements, {
             dateField: `${yesterday.getFullYear()}-${yesterday.getMonth() + 1}-${yesterday.getDate()}`
         }, 'page1');
-        expect(result).to.deep.equal({
-            page1dateField: { id: 'dateField', message: 'Date is too late', pageUrl: 'page1' },
-        });
+        expect(result).to.deep.equal({});
 
         const dateInputElements = [
             {
@@ -2415,6 +2411,44 @@ describe('govcyValidator', () => {
         }, 'page1');
         expect(result).to.deep.equal({
             page1appointment: { id: 'appointment', message: 'Date is too late', pageUrl: 'page1' },
+        });
+    });
+
+    it('46c. should combine both rules to define an inclusive window around today', () => {
+        const today = new Date();
+        const fiveDaysBefore = new Date(today);
+        fiveDaysBefore.setDate(today.getDate() - 5);
+        const oneDayBeforeBoundary = new Date(fiveDaysBefore);
+        oneDayBeforeBoundary.setDate(fiveDaysBefore.getDate() - 1);
+        const fiveDaysAfter = new Date(today);
+        fiveDaysAfter.setDate(today.getDate() + 5);
+        const oneDayAfterBoundary = new Date(fiveDaysAfter);
+        oneDayAfterBoundary.setDate(fiveDaysAfter.getDate() + 1);
+        const elements = [
+            {
+                element: 'textInput',
+                params: { name: 'dateField', id: 'dateField' },
+                validations: [
+                    { check: 'withinDaysBeforeToday', params: { checkValue: '5', message: 'Date is too early' } },
+                    { check: 'withinDaysAfterToday', params: { checkValue: '5', message: 'Date is too late' } },
+                ],
+            },
+        ];
+        const formatDate = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+
+        [fiveDaysBefore, today, fiveDaysAfter].forEach((date) => {
+            const result = validateFormElements(elements, { dateField: formatDate(date) }, 'page1');
+            expect(result).to.deep.equal({});
+        });
+
+        [
+            { date: oneDayBeforeBoundary, message: 'Date is too early' },
+            { date: oneDayAfterBoundary, message: 'Date is too late' },
+        ].forEach(({ date, message }) => {
+            const result = validateFormElements(elements, { dateField: formatDate(date) }, 'page1');
+            expect(result).to.deep.equal({
+                page1dateField: { id: 'dateField', message, pageUrl: 'page1' },
+            });
         });
     });
 

@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated vulnerable **production/runtime dependencies** (`dependencies`).
   - **Impact:** npm package consumers **are affected**.
 
+### Changed
+- Updated `withinDaysBeforeToday` and `withinDaysAfterToday` to enforce only their respective inclusive date boundaries, allowing both rules to define a date window around today.
+
 ## [v1.14.4] - 2026-11-03
 ### Security
 - Updated vulnerable **production/runtime dependencies** (`dependencies`).
