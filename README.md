@@ -1963,11 +1963,11 @@ The validation rules for each element are defined in the `"validations` array fo
 - `maxValue`: Checks if the value is less than or equal to the specified maximum value passed in the `checkValue` parameter.
 - `minValueDate`: Checks if the value is greater than or equal to the specified minimum date passed in the `checkValue` parameter.
 - `maxValueDate`: Checks if the value is less than or equal to the specified maximum date passed in the `checkValue` parameter.
-- `withinDaysBeforeToday`: Checks if the value is within the last `N` days (between `today - N` and `today`), where `N` is passed in `checkValue`.
-- `withinDaysAfterToday`: Checks if the value is within the next `N` days (between `today` and `today + N`), where `N` is passed in `checkValue`.
+- `withinDaysBeforeToday`: Checks if the value is on or after `today - N`, where `N` is passed in `checkValue`. It has no upper date boundary.
+- `withinDaysAfterToday`: Checks if the value is on or before `today + N`, where `N` is passed in `checkValue`. It has no lower date boundary.
 - `minLength`: Checks if the value has a minimum length passed in the `checkValue` parameter.
 
-For `withinDaysBeforeToday` and `withinDaysAfterToday`, validation compares calendar dates only (local server timezone), not time-of-day. Supported input date formats are `YYYY-M-D` / `YYYY-MM-DD` and `D/M/YYYY` / `DD/MM/YYYY`.
+For `withinDaysBeforeToday` and `withinDaysAfterToday`, validation compares calendar dates only (local server timezone), not time-of-day. Use both rules on the same control to define a window around today; for example, `5` for each accepts dates from five days before today through five days after today, inclusive. Supported input date formats are `YYYY-M-D` / `YYYY-MM-DD` and `D/M/YYYY` / `DD/MM/YYYY`.
 
 Example:
 

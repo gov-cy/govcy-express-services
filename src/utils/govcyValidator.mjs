@@ -165,7 +165,7 @@ function validateValue(value, rules) {
       const minAllowedDate = new Date(todayOnly);
       minAllowedDate.setDate(minAllowedDate.getDate() - days);
 
-      return valueOnly >= minAllowedDate && valueOnly <= todayOnly;
+      return valueOnly >= minAllowedDate;
     },
     withinDaysAfterToday: (val, daysAfterToday) => {
       const valueDate = parseDate(val);
@@ -178,7 +178,7 @@ function validateValue(value, rules) {
       const maxAllowedDate = new Date(todayOnly);
       maxAllowedDate.setDate(maxAllowedDate.getDate() + days);
 
-      return valueOnly >= todayOnly && valueOnly <= maxAllowedDate;
+      return valueOnly <= maxAllowedDate;
     },
     minLength: (val, min) => val.length >= min
   };
